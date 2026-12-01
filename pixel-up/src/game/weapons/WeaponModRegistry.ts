@@ -1,0 +1,288 @@
+import {
+  GripAttachment,
+  MagazineAttachment,
+  MuzzleAttachment,
+  OpticAttachment,
+  StockAttachment,
+  TacticalAttachment,
+} from './WeaponTypes';
+
+export interface ModItemDef<T extends string> {
+  readonly id: T;
+  readonly name: string;
+  readonly shortName: string;
+  readonly slotName: string;
+  readonly description: string;
+  readonly recoilVerticalMod: number; // multiplier, e.g. 0.85 = -15% recoil
+  readonly recoilHorizontalMod: number;
+  readonly ergonomicsMod: number; // affects ADS speed
+  readonly spreadMod: number;
+  readonly capacityBonus: number;
+  readonly isSuppressed?: boolean;
+  readonly hasLaser?: boolean;
+  readonly adsZoomMod?: number;
+}
+
+export const MUZZLE_MODS: Record<MuzzleAttachment, ModItemDef<MuzzleAttachment>> = {
+  none: {
+    id: 'none',
+    name: 'Открытая резьба (Голый ствол)',
+    shortName: 'Голый ствол',
+    slotName: 'Дульный срез',
+    description: 'Пламегаситель снят. Видна резьба ствола, максимальная вспышка.',
+    recoilVerticalMod: 1.0,
+    recoilHorizontalMod: 1.0,
+    ergonomicsMod: 1.05,
+    spreadMod: 1.05,
+    capacityBonus: 0,
+  },
+  flash_hider: {
+    id: 'flash_hider',
+    name: 'Щелевой пламегаситель',
+    shortName: 'Пламегаситель',
+    slotName: 'Дульный срез',
+    description: 'Стандартный дульный насадок, гасящий ослепляющую вспышку.',
+    recoilVerticalMod: 0.94,
+    recoilHorizontalMod: 0.96,
+    ergonomicsMod: 1.0,
+    spreadMod: 1.0,
+    capacityBonus: 0,
+  },
+  compensator: {
+    id: 'compensator',
+    name: 'Дульный тормоз-компенсатор ДТК-2',
+    shortName: 'ДТК-2',
+    slotName: 'Дульный срез',
+    description: 'Перенаправляет пороховые газы вверх и в стороны, значительно снижая отдачу.',
+    recoilVerticalMod: 0.72,
+    recoilHorizontalMod: 0.8,
+    ergonomicsMod: 0.96,
+    spreadMod: 0.92,
+    capacityBonus: 0,
+  },
+  suppressor: {
+    id: 'suppressor',
+    name: 'Тактический глушитель «Скат-Т»',
+    shortName: 'Глушитель',
+    slotName: 'Дульный срез',
+    description: 'Многокамерный модератор звука: бесшумная стрельба, скрывает вспышку выстрела.',
+    recoilVerticalMod: 0.88,
+    recoilHorizontalMod: 0.9,
+    ergonomicsMod: 0.88,
+    spreadMod: 0.88,
+    capacityBonus: 0,
+    isSuppressed: true,
+  },
+};
+
+export const OPTIC_MODS: Record<OpticAttachment, ModItemDef<OpticAttachment>> = {
+  none: {
+    id: 'none',
+    name: 'Открытая планка Пикатинни',
+    shortName: 'Без прицела',
+    slotName: 'Верхняя планка',
+    description: 'Прицел снят. Огонь ведётся по срезу ствольной коробки.',
+    recoilVerticalMod: 1.0,
+    recoilHorizontalMod: 1.0,
+    ergonomicsMod: 1.08,
+    spreadMod: 1.25,
+    capacityBonus: 0,
+    adsZoomMod: 1.0,
+  },
+  iron_sights: {
+    id: 'iron_sights',
+    name: 'Механический целик и мушка',
+    shortName: 'Механика',
+    slotName: 'Верхняя планка',
+    description: 'Классические стальные прицельные приспособления.',
+    recoilVerticalMod: 1.0,
+    recoilHorizontalMod: 1.0,
+    ergonomicsMod: 1.04,
+    spreadMod: 1.0,
+    capacityBonus: 0,
+    adsZoomMod: 1.06,
+  },
+  reflex: {
+    id: 'reflex',
+    name: 'Коллиматорный прицел «Кобра-М»',
+    shortName: 'Коллиматор',
+    slotName: 'Верхняя планка',
+    description: 'Широкое поле зрения, светящаяся прицельная марка, мгновенный захват цели.',
+    recoilVerticalMod: 0.98,
+    recoilHorizontalMod: 0.98,
+    ergonomicsMod: 1.0,
+    spreadMod: 0.75,
+    capacityBonus: 0,
+    adsZoomMod: 1.2,
+  },
+  scope4x: {
+    id: 'scope4x',
+    name: 'Оптический прицел 3.5× «Призрак»',
+    shortName: 'Оптика 3.5×',
+    slotName: 'Верхняя планка',
+    description: 'Высокоточная оптика с дальномерной сеткой для стрельбы на предельные дистанции.',
+    recoilVerticalMod: 1.05,
+    recoilHorizontalMod: 1.05,
+    ergonomicsMod: 0.84,
+    spreadMod: 0.45,
+    capacityBonus: 0,
+    adsZoomMod: 1.45,
+  },
+};
+
+export const GRIP_MODS: Record<GripAttachment, ModItemDef<GripAttachment>> = {
+  none: {
+    id: 'none',
+    name: 'Голое цевьё (Без рукояти)',
+    shortName: 'Без рукояти',
+    slotName: 'Подствольная планка',
+    description: 'Стандартный хват за цевьё.',
+    recoilVerticalMod: 1.0,
+    recoilHorizontalMod: 1.0,
+    ergonomicsMod: 1.0,
+    spreadMod: 1.0,
+    capacityBonus: 0,
+  },
+  foregrip_vertical: {
+    id: 'foregrip_vertical',
+    name: 'Вертикальная штурмовая рукоять «РК-2»',
+    shortName: 'Рукоять РК-2',
+    slotName: 'Подствольная планка',
+    description: 'Тяжёлая фрезерованная рукоять, гасящая вертикальный подброс ствола на 24%.',
+    recoilVerticalMod: 0.76,
+    recoilHorizontalMod: 0.92,
+    ergonomicsMod: 0.92,
+    spreadMod: 0.9,
+    capacityBonus: 0,
+  },
+  foregrip_angled: {
+    id: 'foregrip_angled',
+    name: 'Угловая тактическая рукоять AFG-2',
+    shortName: 'Рукоять AFG',
+    slotName: 'Подствольная планка',
+    description: 'Анатомический хват: повышает эргономику и стабилизирует горизонтальный разброс.',
+    recoilVerticalMod: 0.86,
+    recoilHorizontalMod: 0.78,
+    ergonomicsMod: 1.12,
+    spreadMod: 0.88,
+    capacityBonus: 0,
+  },
+};
+
+export const TACTICAL_MODS: Record<TacticalAttachment, ModItemDef<TacticalAttachment>> = {
+  none: {
+    id: 'none',
+    name: 'Пустая боковая планка',
+    shortName: 'Без модуля',
+    slotName: 'Боковая планка',
+    description: 'Свободное крепление M-LOK.',
+    recoilVerticalMod: 1.0,
+    recoilHorizontalMod: 1.0,
+    ergonomicsMod: 1.02,
+    spreadMod: 1.0,
+    capacityBonus: 0,
+  },
+  laser_pointer: {
+    id: 'laser_pointer',
+    name: 'Тактический ЛЦУ «Перст-4»',
+    shortName: 'ЛЦУ «Перст»',
+    slotName: 'Боковая планка',
+    description: 'Видимый лазерный целеуказатель: снижает разброс при стрельбе от бедра на 40%.',
+    recoilVerticalMod: 1.0,
+    recoilHorizontalMod: 1.0,
+    ergonomicsMod: 0.98,
+    spreadMod: 0.65,
+    capacityBonus: 0,
+    hasLaser: true,
+  },
+  flashlight: {
+    id: 'flashlight',
+    name: 'Оружейный фонарь «Клещ-2П»',
+    shortName: 'Фонарь «Клещ»',
+    slotName: 'Боковая планка',
+    description: 'Мощный светодиодный поток 450 лм для освещения тёмных углов и ослепления.',
+    recoilVerticalMod: 1.0,
+    recoilHorizontalMod: 1.0,
+    ergonomicsMod: 0.97,
+    spreadMod: 0.95,
+    capacityBonus: 0,
+  },
+};
+
+export const MAGAZINE_MODS: Record<MagazineAttachment, ModItemDef<MagazineAttachment>> = {
+  standard: {
+    id: 'standard',
+    name: 'Штатный магазин',
+    shortName: 'Штатный маг',
+    slotName: 'Приёмник магазина',
+    description: 'Стандартный заводской магазин оптимальной массы.',
+    recoilVerticalMod: 1.0,
+    recoilHorizontalMod: 1.0,
+    ergonomicsMod: 1.0,
+    spreadMod: 1.0,
+    capacityBonus: 0,
+  },
+  extended: {
+    id: 'extended',
+    name: 'Увеличенный магазин (+35%)',
+    shortName: 'Увелич. магазин',
+    slotName: 'Приёмник магазина',
+    description: 'Удлинённый магазин повышенной ёмкости для затяжных перестрелок.',
+    recoilVerticalMod: 1.04,
+    recoilHorizontalMod: 1.04,
+    ergonomicsMod: 0.88,
+    spreadMod: 1.0,
+    capacityBonus: 10,
+  },
+  drum: {
+    id: 'drum',
+    name: 'Барабанный магазин «Улитка»',
+    shortName: 'Барабан',
+    slotName: 'Приёмник магазина',
+    description: 'Максимальная плотность огня, увеличенное время перезарядки.',
+    recoilVerticalMod: 1.08,
+    recoilHorizontalMod: 1.08,
+    ergonomicsMod: 0.74,
+    spreadMod: 1.05,
+    capacityBonus: 20,
+  },
+};
+
+export const STOCK_MODS: Record<StockAttachment, ModItemDef<StockAttachment>> = {
+  none: {
+    id: 'none',
+    name: 'Снятый приклад (Пистолетная база)',
+    shortName: 'Без приклада',
+    slotName: 'Приклад',
+    description: 'Максимальная манёвренность в узких коридорах ценой сильного подброса ствола.',
+    recoilVerticalMod: 1.45,
+    recoilHorizontalMod: 1.35,
+    ergonomicsMod: 1.25,
+    spreadMod: 1.2,
+    capacityBonus: 0,
+  },
+  standard: {
+    id: 'standard',
+    name: 'Штатный рамочный приклад',
+    shortName: 'Штатный приклад',
+    slotName: 'Приклад',
+    description: 'Надёжный складной приклад заводской комплектации.',
+    recoilVerticalMod: 1.0,
+    recoilHorizontalMod: 1.0,
+    ergonomicsMod: 1.0,
+    spreadMod: 1.0,
+    capacityBonus: 0,
+  },
+  tactical_buffer: {
+    id: 'tactical_buffer',
+    name: 'Телескопический приклад CTR с буфером',
+    shortName: 'Приклад CTR',
+    slotName: 'Приклад',
+    description: 'Полимерный регулируемый приклад с резиновым демпфером отдачи.',
+    recoilVerticalMod: 0.78,
+    recoilHorizontalMod: 0.82,
+    ergonomicsMod: 1.08,
+    spreadMod: 0.88,
+    capacityBonus: 0,
+  },
+};

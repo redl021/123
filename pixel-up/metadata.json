@@ -1,0 +1,6 @@
+{
+  "name": "Pixel Extraction — 2D Game Engine",
+  "description": "Custom modular 2D TypeScript/Canvas game engine foundation for Pixel Extraction: fixed-timestep GameLoop, Time, InputManager, Camera, Renderer, EntityManager, SceneManager, EventSystem, and DebugSystem.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
