@@ -1,0 +1,8 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center" android:padding="6dp" android:background="@drawable/widget_bg_army">
+  <TextView android:id="@+id/days" android:layout_width="wrap_content" android:layout_height="wrap_content"
+      android:text="—" android:textColor="#C8FF3E" android:textSize="26sp" android:textStyle="bold" android:fontFamily="monospace"/>
+  <TextView android:id="@+id/label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+      android:text="ДМБ" android:textColor="#ECE7D2" android:textSize="11sp" android:fontFamily="monospace"/>
+</LinearLayout>

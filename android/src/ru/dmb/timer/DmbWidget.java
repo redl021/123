@@ -33,7 +33,7 @@ public class DmbWidget extends AppWidgetProvider {
     return "дней";
   }
 
-  static void applyTheme(RemoteViews v, String theme) {
+  static void applyTheme(RemoteViews v, String theme, boolean hasRank) {
     int bg = R.drawable.widget_bg_army;
     int accent = Color.parseColor("#C8FF3E");
     int text = Color.parseColor("#ECE7D2");
@@ -53,17 +53,27 @@ public class DmbWidget extends AppWidgetProvider {
       accent = Color.parseColor("#E0B05C");
       text = Color.parseColor("#EFECE6");
       muted = Color.parseColor("#A69F91");
+    } else if ("matrix".equals(theme)) {
+      bg = R.drawable.widget_bg_matrix;
+      accent = Color.parseColor("#00FF66");
+      text = Color.parseColor("#D4FFE0");
+      muted = Color.parseColor("#4FB36E");
+    } else if ("pixel".equals(theme)) {
+      bg = R.drawable.widget_bg_pixel;
+      accent = Color.parseColor("#FFCC00");
+      text = Color.parseColor("#FFFFFF");
+      muted = Color.parseColor("#A8A4CE");
     }
     v.setInt(R.id.root, "setBackgroundResource", bg);
     v.setTextColor(R.id.days, accent);
     v.setTextColor(R.id.label, text);
-    v.setTextColor(R.id.rank, muted);
+    if (hasRank) v.setTextColor(R.id.rank, muted);
   }
 
   static RemoteViews build(Context c) {
     RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
     SharedPreferences p = c.getSharedPreferences("dmb", Context.MODE_PRIVATE);
-    applyTheme(v, p.getString("t", "army"));
+    applyTheme(v, p.getString("t", "army"), true);
     String d = p.getString("d", null);
     if (d == null) {
       v.setTextViewText(R.id.days, "ДМБ");

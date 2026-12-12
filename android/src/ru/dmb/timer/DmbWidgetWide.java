@@ -28,10 +28,12 @@ public class DmbWidgetWide extends AppWidgetProvider {
     RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_wide);
     SharedPreferences p = c.getSharedPreferences("dmb", Context.MODE_PRIVATE);
     String theme = p.getString("t", "army");
-    DmbWidget.applyTheme(v, theme);
+    DmbWidget.applyTheme(v, theme, true);
     int titleColor = "light".equals(theme) ? Color.parseColor("#1A1D14")
         : "neon".equals(theme) ? Color.parseColor("#F4F2FF")
         : "tactical".equals(theme) ? Color.parseColor("#EFECE6")
+        : "matrix".equals(theme) ? Color.parseColor("#D4FFE0")
+        : "pixel".equals(theme) ? Color.parseColor("#FFFFFF")
         : Color.parseColor("#ECE7D2");
     v.setTextColor(R.id.title, titleColor);
 

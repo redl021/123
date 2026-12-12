@@ -1,11 +1,16 @@
 package ru.dmb.timer;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -56,6 +61,29 @@ public class MainActivity extends Activity {
     }
     @JavascriptInterface public void checkUpdates() { runOnUiThread(() -> updater.check(true)); }
     @JavascriptInterface public String version() { return Updater.currentVersion(MainActivity.this); }
+    @JavascriptInterface public void vibrate(int ms) {
+      try {
+        Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+        if (v == null || !v.hasVibrator()) return;
+        if (Build.VERSION.SDK_INT >= 26) {
+          v.vibrate(VibrationEffect.createOneShot(Math.max(10, Math.min(200, ms)), VibrationEffect.DEFAULT_AMPLITUDE));
+        } else {
+          v.vibrate(ms);
+        }
+      } catch (Exception ignored) {}
+    }
+    @JavascriptInterface public void setNotifications(boolean enabled, int hour) {
+      SharedPreferences p = getSharedPreferences("dmb", MODE_PRIVATE);
+      p.edit().putBoolean("notif", enabled).putInt("notif_h", hour).apply();
+      if (enabled) {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+          runOnUiThread(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 101));
+        }
+        NotifyReceiver.schedule(MainActivity.this, hour);
+      } else {
+        NotifyReceiver.cancel(MainActivity.this);
+      }
+    }
     @JavascriptInterface public void saveSettings(String date, int months, String name) {
       saveSettings(date, months, name, "army");
     }
@@ -64,6 +92,7 @@ public class MainActivity extends Activity {
       p.edit().putString("d", date).putInt("m", months).putString("n", name).putString("t", theme != null ? theme : "army").apply();
       DmbWidget.updateAll(MainActivity.this);
       DmbWidgetWide.updateAll(MainActivity.this);
+      DmbWidgetMini.updateAll(MainActivity.this);
     }
   }
 }
