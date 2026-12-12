@@ -20,7 +20,6 @@ import java.net.URL;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Проверка обновлений через GitHub Releases (последний релиз с .apk во вложениях). */
 public class Updater {
   private static final long AUTO_INTERVAL = 6L * 3600 * 1000;
   private final Activity act;
@@ -34,7 +33,6 @@ public class Updater {
     catch (Exception e) { return "0"; }
   }
 
-  /** @param manual true — показать результат даже если обновлений нет */
   public void check(final boolean manual) {
     final String repo = act.getString(R.string.update_repo);
     if (repo.startsWith("OWNER")) { if (manual) toast("Репозиторий обновлений не настроен"); return; }
@@ -62,16 +60,17 @@ public class Updater {
         p.edit().putLong("last", System.currentTimeMillis()).apply();
         final String tag = j.optString("tag_name", "");
         final String notes = j.optString("body", "").trim();
+        final String htmlUrl = j.optString("html_url", "https://github.com/" + repo + "/releases");
         String apk = null;
         JSONArray assets = j.optJSONArray("assets");
         if (assets != null) for (int i = 0; i < assets.length(); i++) {
           JSONObject a = assets.getJSONObject(i);
           if (a.optString("name").toLowerCase().endsWith(".apk")) { apk = a.optString("browser_download_url"); break; }
         }
-        final String url = apk != null ? apk : j.optString("html_url");
+        final String url = apk != null ? apk : htmlUrl;
         final String cur = currentVersion(act);
         if (compare(tag, cur) > 0) {
-          act.runOnUiThread(() -> offer(tag, notes, url, url.endsWith(".apk")));
+          act.runOnUiThread(() -> offer(tag, notes, url, htmlUrl, url.endsWith(".apk")));
         } else if (manual) {
           act.runOnUiThread(() -> toast("У вас последняя версия (" + cur + ")"));
         }
@@ -91,7 +90,7 @@ public class Updater {
     return 0;
   }
 
-  private void offer(String tag, String notes, final String url, final boolean isApk) {
+  private void offer(String tag, String notes, final String url, final String htmlUrl, final boolean isApk) {
     if (act.isFinishing()) return;
     String msg = "Доступна версия " + tag.replaceAll("^[vV]", "") + " (у вас " + currentVersion(act) + ")."
         + (notes.isEmpty() ? "" : "\n\n" + (notes.length() > 600 ? notes.substring(0, 600) + "…" : notes));
@@ -99,6 +98,7 @@ public class Updater {
         .setTitle("Вышло обновление")
         .setMessage(msg)
         .setPositiveButton(isApk ? "Скачать и установить" : "Открыть", (d, w) -> { if (isApk) download(url, tag); else openUrl(url); })
+        .setNeutralButton("GitHub Releases", (d, w) -> openUrl(htmlUrl))
         .setNegativeButton("Позже", null)
         .show();
   }
@@ -131,7 +131,7 @@ public class Updater {
     Uri uri = dm.getUriForDownloadedFile(downloadId);
     if (uri == null) { toast("Загрузка не удалась"); openUrl(url); return; }
     if (!act.getPackageManager().canRequestPackageInstalls()) {
-      toast("Разрешите установку обновлений для ДМБ-таймера и нажмите «Проверить обновления» ещё раз");
+      toast("Разрешите установку обновлений для ДМБ-таймера");
       try { act.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + act.getPackageName()))); }
       catch (Exception e) { openUrl(url); }
       return;

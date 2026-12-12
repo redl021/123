@@ -39,30 +39,25 @@ public class DmbWidget extends AppWidgetProvider {
     int text = Color.parseColor("#ECE7D2");
     int muted = Color.parseColor("#A3A58F");
     if ("neon".equals(theme)) {
-      bg = R.drawable.widget_bg_neon;
-      accent = Color.parseColor("#00F5D4");
-      text = Color.parseColor("#F4F2FF");
-      muted = Color.parseColor("#9B95C9");
+      bg = R.drawable.widget_bg_neon; accent = Color.parseColor("#00F5D4"); text = Color.parseColor("#F4F2FF"); muted = Color.parseColor("#9B95C9");
     } else if ("light".equals(theme)) {
-      bg = R.drawable.widget_bg_light;
-      accent = Color.parseColor("#4A6B1D");
-      text = Color.parseColor("#1A1D14");
-      muted = Color.parseColor("#616654");
+      bg = R.drawable.widget_bg_light; accent = Color.parseColor("#4A6B1D"); text = Color.parseColor("#1A1D14"); muted = Color.parseColor("#616654");
     } else if ("tactical".equals(theme)) {
-      bg = R.drawable.widget_bg_tactical;
-      accent = Color.parseColor("#E0B05C");
-      text = Color.parseColor("#EFECE6");
-      muted = Color.parseColor("#A69F91");
+      bg = R.drawable.widget_bg_tactical; accent = Color.parseColor("#E0B05C"); text = Color.parseColor("#EFECE6"); muted = Color.parseColor("#A69F91");
     } else if ("matrix".equals(theme)) {
-      bg = R.drawable.widget_bg_matrix;
-      accent = Color.parseColor("#00FF66");
-      text = Color.parseColor("#D4FFE0");
-      muted = Color.parseColor("#4FB36E");
+      bg = R.drawable.widget_bg_matrix; accent = Color.parseColor("#00FF66"); text = Color.parseColor("#D4FFE0"); muted = Color.parseColor("#4FB36E");
     } else if ("pixel".equals(theme)) {
-      bg = R.drawable.widget_bg_pixel;
-      accent = Color.parseColor("#FFCC00");
-      text = Color.parseColor("#FFFFFF");
-      muted = Color.parseColor("#A8A4CE");
+      bg = R.drawable.widget_bg_pixel; accent = Color.parseColor("#FFCC00"); text = Color.parseColor("#FFFFFF"); muted = Color.parseColor("#A8A4CE");
+    } else if ("winter".equals(theme)) {
+      accent = Color.parseColor("#7DD3FC"); text = Color.parseColor("#EEF6FF");
+    } else if ("spring".equals(theme)) {
+      accent = Color.parseColor("#6EE7B7"); text = Color.parseColor("#F0FDF4");
+    } else if ("summer".equals(theme)) {
+      accent = Color.parseColor("#FACC15"); text = Color.parseColor("#FFFBEB");
+    } else if ("autumn".equals(theme)) {
+      accent = Color.parseColor("#FB923C"); text = Color.parseColor("#FFF5F0");
+    } else if ("gold".equals(theme)) {
+      accent = Color.parseColor("#FFD700"); text = Color.parseColor("#FFF8DC");
     }
     v.setInt(R.id.root, "setBackgroundResource", bg);
     v.setTextColor(R.id.days, accent);
@@ -82,31 +77,24 @@ public class DmbWidget extends AppWidgetProvider {
     } else {
       try {
         String[] parts = d.split("-");
-        Calendar s = Calendar.getInstance();
-        s.clear();
+        Calendar s = Calendar.getInstance(); s.clear();
         s.set(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]) - 1, Integer.parseInt(parts[2]), 0, 0, 0);
-        Calendar e = (Calendar) s.clone();
-        e.add(Calendar.MONTH, p.getInt("m", 12));
+        Calendar e = (Calendar) s.clone(); e.add(Calendar.MONTH, p.getInt("m", 12));
         long now = System.currentTimeMillis();
         long start = s.getTimeInMillis(), end = e.getTimeInMillis();
         long left = Math.max(0, end - now);
         long days = left / 86400000L;
         double prog = end > start ? Math.max(0, Math.min(1, (now - start) / (double) (end - start))) : 0;
-        int ri = 0;
-        for (int i = 0; i < T.length; i++) if (prog >= T[i]) ri = i;
+        int ri = 0; for (int i = 0; i < T.length; i++) if (prog >= T[i]) ri = i;
         if (now < start) ri = 0;
         if (left == 0) {
-          v.setTextViewText(R.id.days, "ДМБ!");
-          v.setTextViewText(R.id.label, "chill guy, домой");
+          v.setTextViewText(R.id.days, "ДМБ!"); v.setTextViewText(R.id.label, "chill guy, домой");
         } else {
-          v.setTextViewText(R.id.days, String.valueOf(days));
-          v.setTextViewText(R.id.label, plural(days) + " до ДМБ");
+          v.setTextViewText(R.id.days, String.valueOf(days)); v.setTextViewText(R.id.label, plural(days) + " до ДМБ");
         }
         v.setProgressBar(R.id.progress, 1000, (int) Math.round(prog * 1000), false);
         v.setTextViewText(R.id.rank, RANKS[ri] + " · " + String.format(java.util.Locale.US, "%.1f%%", prog * 100));
-      } catch (Exception ex) {
-        v.setTextViewText(R.id.days, "ДМБ");
-      }
+      } catch (Exception ex) { v.setTextViewText(R.id.days, "ДМБ"); }
     }
     Intent i = new Intent(c, MainActivity.class);
     v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(c, 0, i, PendingIntent.FLAG_IMMUTABLE));

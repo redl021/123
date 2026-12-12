@@ -47,9 +47,7 @@ public class MainActivity extends Activity {
   }
 
   @Override protected void onDestroy() { if (updater != null) updater.release(); super.onDestroy(); }
-
   @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
-
   @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
 
   class Bridge {
@@ -61,15 +59,14 @@ public class MainActivity extends Activity {
     }
     @JavascriptInterface public void checkUpdates() { runOnUiThread(() -> updater.check(true)); }
     @JavascriptInterface public String version() { return Updater.currentVersion(MainActivity.this); }
+    @JavascriptInterface public void testNotification() { NotifyReceiver.sendDaily(MainActivity.this, true); }
     @JavascriptInterface public void vibrate(int ms) {
       try {
         Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
         if (v == null || !v.hasVibrator()) return;
         if (Build.VERSION.SDK_INT >= 26) {
           v.vibrate(VibrationEffect.createOneShot(Math.max(10, Math.min(200, ms)), VibrationEffect.DEFAULT_AMPLITUDE));
-        } else {
-          v.vibrate(ms);
-        }
+        } else { v.vibrate(ms); }
       } catch (Exception ignored) {}
     }
     @JavascriptInterface public void setNotifications(boolean enabled, int hour) {
@@ -80,19 +77,16 @@ public class MainActivity extends Activity {
           runOnUiThread(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 101));
         }
         NotifyReceiver.schedule(MainActivity.this, hour);
-      } else {
-        NotifyReceiver.cancel(MainActivity.this);
-      }
+      } else { NotifyReceiver.cancel(MainActivity.this); }
     }
-    @JavascriptInterface public void saveSettings(String date, int months, String name) {
-      saveSettings(date, months, name, "army");
-    }
+    @JavascriptInterface public void saveSettings(String date, int months, String name) { saveSettings(date, months, name, "army"); }
     @JavascriptInterface public void saveSettings(String date, int months, String name, String theme) {
       SharedPreferences p = getSharedPreferences("dmb", MODE_PRIVATE);
       p.edit().putString("d", date).putInt("m", months).putString("n", name).putString("t", theme != null ? theme : "army").apply();
       DmbWidget.updateAll(MainActivity.this);
       DmbWidgetWide.updateAll(MainActivity.this);
       DmbWidgetMini.updateAll(MainActivity.this);
+      DmbWidgetMeme.updateAll(MainActivity.this);
     }
   }
 }

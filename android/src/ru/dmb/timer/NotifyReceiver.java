@@ -21,7 +21,7 @@ public class NotifyReceiver extends BroadcastReceiver {
       if (p.getBoolean("notif", false)) schedule(c, p.getInt("notif_h", 8));
       return;
     }
-    sendDaily(c);
+    sendDaily(c, false);
   }
 
   static void schedule(Context c, int hour) {
@@ -45,43 +45,36 @@ public class NotifyReceiver extends BroadcastReceiver {
     am.cancel(pi);
   }
 
-  static void sendDaily(Context c) {
+  static void sendDaily(Context c) { sendDaily(c, false); }
+
+  static void sendDaily(Context c, boolean forceTest) {
     SharedPreferences p = c.getSharedPreferences("dmb", Context.MODE_PRIVATE);
-    if (!p.getBoolean("notif", false)) return;
+    if (!forceTest && !p.getBoolean("notif", false)) return;
     String d = p.getString("d", null);
-    if (d == null) return;
+    if (d == null && !forceTest) return;
 
     try {
-      String[] parts = d.split("-");
-      Calendar s = Calendar.getInstance();
-      s.clear();
-      s.set(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]) - 1, Integer.parseInt(parts[2]), 0, 0, 0);
-      Calendar e = (Calendar) s.clone();
-      e.add(Calendar.MONTH, p.getInt("m", 12));
-      long now = System.currentTimeMillis();
-      long left = Math.max(0, e.getTimeInMillis() - now);
-      long days = left / 86400000L;
-      double prog = (e.getTimeInMillis() > s.getTimeInMillis())
-          ? Math.max(0, Math.min(1, (now - s.getTimeInMillis()) / (double) (e.getTimeInMillis() - s.getTimeInMillis()))) : 0;
+      long days = 0;
+      double prog = 0;
       int ri = 0;
-      for (int i = 0; i < DmbWidget.T.length; i++) if (prog >= DmbWidget.T[i]) ri = i;
-      if (now < s.getTimeInMillis()) ri = 0;
-
-      String title;
-      String body;
-      if (days == 0) {
-        title = "ДМБ наступил!";
-        body = "Поздравляем, ты свободен! Забери финальную ауру.";
-      } else if (days == 100) {
-        title = "Ровно 100 дней до ДМБ!";
-        body = "Сотня разменяна. Статус: " + DmbWidget.RANKS[ri];
-      } else if (days == 30) {
-        title = "Остался 1 месяц (30 дней)!";
-        body = "Пора готовить дембельку. Прогресс: " + String.format(java.util.Locale.US, "%.1f%%", prog * 100);
-      } else {
-        title = "До ДМБ: " + days + " " + DmbWidget.plural(days);
-        body = "Статус: " + DmbWidget.RANKS[ri] + " · Пройдено " + String.format(java.util.Locale.US, "%.1f%%", prog * 100);
+      if (d != null) {
+        String[] parts = d.split("-");
+        Calendar s = Calendar.getInstance(); s.clear();
+        s.set(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]) - 1, Integer.parseInt(parts[2]), 0, 0, 0);
+        Calendar e = (Calendar) s.clone(); e.add(Calendar.MONTH, p.getInt("m", 12));
+        long now = System.currentTimeMillis();
+        long left = Math.max(0, e.getTimeInMillis() - now);
+        days = left / 86400000L;
+        prog = (e.getTimeInMillis() > s.getTimeInMillis())
+            ? Math.max(0, Math.min(1, (now - s.getTimeInMillis()) / (double) (e.getTimeInMillis() - s.getTimeInMillis()))) : 0;
+        for (int i = 0; i < DmbWidget.T.length; i++) if (prog >= DmbWidget.T[i]) ri = i;
+        if (now < s.getTimeInMillis()) ri = 0;
       }
+
+      int dayIdx = (int) ((System.currentTimeMillis() / 86400000L) % DmbWidgetMeme.DAILY_MEMES.length);
+      String meme = DmbWidgetMeme.DAILY_MEMES[dayIdx];
+      String title = (days == 0 && d != null) ? "ДМБ наступил!" : "До ДМБ: " + days + " " + DmbWidget.plural(days);
+      String body = "Статус: " + DmbWidget.RANKS[ri] + " (" + String.format(java.util.Locale.US, "%.1f%%", prog * 100) + ") · " + meme;
 
       NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
       if (nm == null) return;
@@ -91,9 +84,7 @@ public class NotifyReceiver extends BroadcastReceiver {
       }
       Intent open = new Intent(c, MainActivity.class);
       PendingIntent pi = PendingIntent.getActivity(c, 0, open, PendingIntent.FLAG_IMMUTABLE);
-      Notification.Builder b = Build.VERSION.SDK_INT >= 26
-          ? new Notification.Builder(c, CH_ID)
-          : new Notification.Builder(c);
+      Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH_ID) : new Notification.Builder(c);
       b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
           .setContentTitle(title)
           .setContentText(body)
