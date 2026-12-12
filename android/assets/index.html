@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="ru" data-theme="army">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ДМБ-таймер · аура +1000</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root, [data-theme="army"]{
+  --bg:#171a14; --surface:#22271d; --surface2:#2b3124; --line:#3a4231;
+  --text:#ece7d2; --muted:#a3a58f; --faint:#6f7461;
+  --acid:#c8ff3e; --acid-ink:#1a2008; --warn:#ff6b3d;
+  --glow:rgba(200,255,62,.16); --bg-grad:#2a3320;
+  --meme-bg:#ece7d2; --meme-ink:#16190f; --meme-sub:#3a3d2e;
+  --r:14px;
+  --display:'Russo One',system-ui,sans-serif;
+  --body:'Golos Text',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+[data-theme="neon"]{
+  --bg:#0b0914; --surface:#141126; --surface2:#1d1836; --line:#2f2954;
+  --text:#f4f2ff; --muted:#a59fd4; --faint:#686199;
+  --acid:#00f5d4; --acid-ink:#051c19; --warn:#ff2a85;
+  --glow:rgba(0,245,212,.22); --bg-grad:#24144a;
+  --meme-bg:#1d1836; --meme-ink:#f4f2ff; --meme-sub:#b9b3e6;
+}
+[data-theme="light"]{
+  --bg:#f5f4ef; --surface:#ffffff; --surface2:#eceae0; --line:#d5d3c8;
+  --text:#1a1d14; --muted:#5c614f; --faint:#858a77;
+  --acid:#4a6b1d; --acid-ink:#ffffff; --warn:#d94e24;
+  --glow:rgba(74,107,29,.15); --bg-grad:#e4e6d8;
+  --meme-bg:#1a1d14; --meme-ink:#f5f4ef; --meme-sub:#c2c5b6;
+}
+[data-theme="tactical"]{
+  --bg:#151412; --surface:#1e1d1a; --surface2:#282621; --line:#3b372f;
+  --text:#efece6; --muted:#a69f91; --faint:#6e695f;
+  --acid:#e0b05c; --acid-ink:#1c1508; --warn:#e05a3a;
+  --glow:rgba(224,176,92,.18); --bg-grad:#2b261c;
+  --meme-bg:#efece6; --meme-ink:#151412; --meme-sub:#47423a;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.5;min-height:100vh;
+  background-image:radial-gradient(circle at 20% 0%, var(--bg-grad) 0, transparent 48%),
+  repeating-linear-gradient(135deg, transparent 0 22px, rgba(255,255,255,.012) 22px 44px);
+  -webkit-tap-highlight-color:transparent;user-select:none;transition:background-color .25s,color .25s}
+input{user-select:text}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acid);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 20px 60px}
+
+/* ticker */
+.ticker{background:var(--acid);color:var(--acid-ink);overflow:hidden;white-space:nowrap;font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.04em}
+.ticker-track{display:inline-block;padding:8px 0;animation:tick 55s linear infinite}
+.ticker span{margin:0 22px}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.ticker-track{animation:none}}
+
+header.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 0 8px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-size:20px;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.brand svg{color:var(--acid)}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);padding:9px 14px;border-radius:10px;font-weight:500;font-size:14px;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover{border-color:var(--acid)}
+.btn:active{transform:scale(.97)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.btn.primary{background:var(--acid);color:var(--acid-ink);border-color:var(--acid);font-weight:700}
+.btn.primary:hover{filter:brightness(1.06)}
+
+/* theme pills */
+.themes{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tpill{border:1px solid var(--line);background:var(--surface);padding:5px 11px;border-radius:99px;font-size:12px;font-family:var(--mono);color:var(--muted);transition:all .15s}
+.tpill.active{background:var(--acid);color:var(--acid-ink);border-color:var(--acid);font-weight:700}
+
+/* hero */
+.hero{margin-top:14px;padding:28px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,var(--surface),var(--bg));position:relative;overflow:hidden;box-shadow:0 12px 40px -16px var(--glow);animation:fadeUp .4s ease}
+.hero::after{content:"ДМБ";position:absolute;right:-10px;bottom:-40px;font-family:var(--display);font-size:220px;line-height:1;color:var(--glow);pointer-events:none}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acid)}
+.hero h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,4.2vw,44px);line-height:1.1;margin:8px 0 22px;max-width:22ch}
+.hero h1 em{font-style:normal;color:var(--acid)}
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cell{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:16px 12px;text-align:center;transition:border-color .2s}
+.cell:first-child{border-color:var(--acid);box-shadow:0 0 24px -10px var(--glow)}
+.num{font-family:var(--mono);font-weight:700;font-size:clamp(34px,7vw,72px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.cell:first-child .num{color:var(--acid)}
+.lbl{margin-top:8px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-family:var(--mono)}
+
+.load{margin-top:22px}
+.load-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-family:var(--mono);font-size:13px;color:var(--muted);margin-bottom:8px}
+.load-head b{color:var(--text);font-size:15px}
+.bar{height:26px;border:2px solid var(--text);border-radius:6px;padding:3px;position:relative}
+.fill{height:100%;width:0;border-radius:2px;transition:width .6s ease;
+  background:repeating-linear-gradient(90deg,var(--acid) 0 14px,transparent 14px 18px)}
+.eq{position:absolute;top:-8px;bottom:-8px;left:50%;width:2px;background:var(--warn)}
+.eq::after{content:"экватор";position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:10px;color:var(--warn);white-space:nowrap}
+.load-foot{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--faint);font-family:var(--mono)}
+
+/* grid & cards */
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:22px;animation:fadeUp .45s ease;transition:border-color .2s}
+.card:hover{border-color:var(--faint)}
+.card h2{font-family:var(--display);font-weight:400;font-size:18px;letter-spacing:.02em;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:99px;background:var(--surface2);color:var(--muted);letter-spacing:.06em}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.rank{display:flex;gap:18px;align-items:center}
+.chev{width:74px;height:74px;flex:none;border-radius:16px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;color:var(--acid)}
+.rank-name{font-family:var(--display);font-size:30px;line-height:1.1}
+.rank-sub{color:var(--muted);font-size:14px;margin-top:4px}
+.ladder{display:flex;gap:6px;margin-top:18px;flex-wrap:wrap}
+.ladder span{flex:1;min-width:70px;text-align:center;font-size:12px;font-family:var(--mono);padding:7px 4px;border-radius:8px;background:var(--bg);color:var(--faint);border:1px solid var(--line)}
+.ladder span.done{color:var(--muted)}
+.ladder span.now{background:var(--acid);color:var(--acid-ink);border-color:var(--acid);font-weight:700}
+
+.aura{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.aura-num{font-family:var(--mono);font-weight:700;font-size:26px;color:var(--acid)}
+.aura small{display:block;color:var(--muted);font-size:13px}
+
+/* meme */
+.meme{background:var(--meme-bg);color:var(--meme-ink);border-radius:14px;padding:20px;min-height:180px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.meme-top{font-family:var(--display);font-size:clamp(20px,2.6vw,26px);line-height:1.15;text-transform:uppercase}
+.meme-bot{font-size:15px;margin-top:14px;color:var(--meme-sub)}
+.meme-src{font-family:var(--mono);font-size:11px;margin-top:12px;color:var(--faint);letter-spacing:.05em}
+.meme.flip{animation:flip .35s ease}
+@keyframes flip{from{transform:rotate(-2deg) scale(.96);opacity:.3}to{transform:none;opacity:1}}
+.meme-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.stat{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:16px}
+.stat .v{font-family:var(--mono);font-weight:700;font-size:26px;font-variant-numeric:tabular-nums}
+.stat .k{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.35}
+
+/* milestones & lists */
+.ms{list-style:none;display:grid;gap:8px}
+.ms li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.ms li .d{font-family:var(--mono);color:var(--muted);white-space:nowrap;font-size:12px}
+.ms li.ok{opacity:.55}
+.ms li.ok .d{color:var(--acid)}
+.del-x{background:none;border:none;color:var(--faint);font-size:16px;padding:0 4px;line-height:1}
+.del-x:hover{color:var(--warn)}
+
+/* mini-game & quests */
+.quests{display:grid;gap:8px;margin-bottom:16px}
+.q-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:13px}
+.q-item.done{opacity:.6;border-color:var(--acid)}
+.q-btn{font-family:var(--mono);font-size:12px;padding:4px 10px;border-radius:8px;border:1px solid var(--acid);background:transparent;color:var(--acid);font-weight:700}
+.q-btn.claimed{border-color:var(--line);color:var(--muted);cursor:default}
+
+.arena{position:relative;height:170px;border-radius:14px;background:var(--bg);border:1px solid var(--line);overflow:hidden;display:grid;place-items:center}
+.arena-hud{position:absolute;top:8px;left:12px;right:12px;display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--muted);pointer-events:none;z-index:2}
+.target{position:absolute;width:44px;height:44px;border-radius:12px;border:1px solid var(--acid);background:var(--surface2);display:grid;place-items:center;font-size:20px;box-shadow:0 4px 14px var(--glow);animation:pop .18s ease}
+.target.bad{border-color:var(--warn)}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.pop-pts{position:absolute;font-family:var(--mono);font-weight:700;font-size:13px;pointer-events:none;animation:floatUp .65s ease forwards;z-index:3}
+@keyframes floatUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-28px)}}
+
+/* friends compare */
+.cmp-add{display:flex;gap:8px;margin-bottom:12px}
+.cmp-add input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px}
+.f-list{display:grid;gap:8px}
+.f-row{padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.f-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;margin-bottom:6px}
+.f-bar{height:6px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.f-bar > div{height:100%;background:var(--acid);border-radius:99px}
+
+/* dialogs */
+dialog{margin:auto;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--text);padding:24px;width:min(440px,calc(100% - 32px))}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h3{font-family:var(--display);font-weight:400;font-size:22px;margin-bottom:16px}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label{font-size:13px;color:var(--muted)}
+.field input,.field select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;color-scheme:dark}
+[data-theme="light"] .field input,[data-theme="light"] .field select{color-scheme:light}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--acid);color:var(--acid-ink);font-weight:700;padding:10px 18px;border-radius:99px;transition:transform .3s,opacity .3s;z-index:9;font-size:14px;opacity:0;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+footer{margin-top:28px;color:var(--faint);font-size:13px;text-align:center}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:8}
+
+@media (max-width:820px){
+  .grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:480px){
+  .wrap{padding:14px 14px 48px}
+  .hero{padding:20px 16px}
+  .count{grid-template-columns:repeat(2,1fr);gap:8px}
+  .card{padding:18px}
+  .brand span.full{display:none}
+  .rank-name{font-size:24px}
+  .load-foot{flex-direction:column;gap:2px}
+  .ladder span{min-width:56px}
+}
+</style>
+</head>
+<body>
+<div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5l9 5 9-5M3 11l9 5 9-5M3 17l9 5 9-5"/></svg>
+      <span>ДМБ<span class="full">-таймер</span></span>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="shareBtn">Поделиться</button>
+      <button class="btn primary" id="setBtn">Настроить</button>
+    </div>
+  </header>
+
+  <div class="themes" id="themesBar">
+    <button class="tpill" data-t="army">Уставная</button>
+    <button class="tpill" data-t="neon">Неон</button>
+    <button class="tpill" data-t="light">Светлая</button>
+    <button class="tpill" data-t="tactical">Песок</button>
+  </div>
+
+  <section class="hero" aria-live="polite">
+    <div class="kicker" id="who">Боец · призыв —</div>
+    <h1 id="headline">До дембеля осталось. <em>Держим ауру.</em></h1>
+    <div class="count">
+      <div class="cell"><div class="num" id="dd">0</div><div class="lbl">дней</div></div>
+      <div class="cell"><div class="num" id="hh">00</div><div class="lbl">часов</div></div>
+      <div class="cell"><div class="num" id="mm">00</div><div class="lbl">минут</div></div>
+      <div class="cell"><div class="num" id="ss">00</div><div class="lbl">секунд</div></div>
+    </div>
+    <div class="load">
+      <div class="load-head"><span id="loadTxt">Загрузка дембеля…</span><b id="pct">0.0000%</b></div>
+      <div class="bar"><div class="fill" id="fill"></div><div class="eq"></div></div>
+      <div class="load-foot"><span id="startLbl">—</span><span id="endLbl">—</span></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Текущий статус <span class="tag" id="servedTag">отслужено 0 дн.</span></h2>
+      <div class="rank">
+        <div class="chev" id="chev"></div>
+        <div>
+          <div class="rank-name" id="rankName">Запах</div>
+          <div class="rank-sub" id="rankSub">NPC-режим активирован</div>
+        </div>
+      </div>
+      <div class="ladder" id="ladder"></div>
+      <div class="aura">
+        <div><small>Аура бойца</small><div class="aura-num" id="aura">+0</div></div>
+        <div style="text-align:right"><small>Уровень брейнрота</small><div style="font-weight:700" id="brain">—</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Мем дня <span class="tag" id="memeNo">#1</span></h2>
+      <div class="meme" id="meme">
+        <div>
+          <div class="meme-top" id="memeTop"></div>
+          <div class="meme-bot" id="memeBot"></div>
+        </div>
+        <div class="meme-src" id="memeSrc"></div>
+      </div>
+      <div class="meme-actions">
+        <button class="btn" id="nextMeme">Ещё мем</button>
+        <button class="btn" id="copyMeme">Отправить</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Аура-фарм и квесты <span class="tag" id="bestScore">рекорд: 0</span></h2>
+      <div class="quests" id="quests"></div>
+      <div class="arena" id="arena">
+        <div class="arena-hud"><span id="gTime">15с</span><span id="gScore">0 ауры</span></div>
+        <button class="btn primary" id="startGame">Поймать дембель (15с)</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Сослуживцы <span class="tag" id="cmpCount">0</span></h2>
+      <div class="cmp-add">
+        <input id="cmpInput" placeholder="Вставь код DMB1:... или ссылку друга">
+        <button class="btn sm primary" id="cmpAddBtn">Добавить</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+        <button class="btn sm" id="copyCodeBtn">Скопировать мой код</button>
+      </div>
+      <div class="f-list" id="fList"></div>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Чекпоинты <button class="btn sm" id="addMsBtn">+ Свой</button></h2>
+      <ul class="ms" id="ms"></ul>
+    </section>
+    <section class="card">
+      <h2>Цитатник казармы <span class="tag">кринж-фри</span></h2>
+      <ul class="ms" id="quotes"></ul>
+    </section>
+  </div>
+
+  <footer>Шуточный таймер. Настройки хранятся на телефоне. Добавь виджет (2×2 или широкий 4×1) на рабочий стол — считай дни, не открывая приложение.
+    <div id="updRow" style="display:none;margin-top:14px"><button class="btn" id="updBtn">Проверить обновления</button><div style="margin-top:8px;font-family:var(--mono);font-size:12px" id="ver"></div></div>
+  </footer>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <h3>Настройки бойца</h3>
+    <div class="field"><label for="fName">Позывной</label><input id="fName" maxlength="30" placeholder="Например, Сигма-Вася"></div>
+    <div class="field"><label for="fDate">Дата призыва</label><input type="date" id="fDate" required></div>
+    <div class="field"><label for="fLen">Срок службы</label>
+      <select id="fLen">
+        <option value="12">12 месяцев (срочка)</option>
+        <option value="24">24 месяца (контракт / флот)</option>
+        <option value="36">36 месяцев (контракт)</option>
+        <option value="6">6 месяцев (тестовый режим)</option>
+      </select>
+    </div>
+    <div class="field"><label for="fTheme">Тема оформления</label>
+      <select id="fTheme">
+        <option value="army">Уставная (олива + лайм)</option>
+        <option value="neon">Неон (киберпанк)</option>
+        <option value="light">Светлая (дневная)</option>
+        <option value="tactical">Песок (тактическая)</option>
+      </select>
+    </div>
+    <div class="row">
+      <button class="btn" value="cancel" formnovalidate>Отмена</button>
+      <button class="btn primary" value="ok" id="saveBtn">Сохранить</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="msDlg">
+  <form method="dialog" id="msForm">
+    <h3>Новый чекпоинт</h3>
+    <div class="field"><label for="msTitle">Событие</label><input id="msTitle" maxlength="40" placeholder="Например: Отпуск / Приказ / Увал" required></div>
+    <div class="field"><label for="msDate">Дата</label><input type="date" id="msDate" required></div>
+    <div class="row">
+      <button class="btn" value="cancel" formnovalidate>Отмена</button>
+      <button class="btn primary" value="ok">Добавить</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast">Скопировано</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const DAY = 864e5;
+
+/* ---------- meme & quote content ---------- */
+const MEMES = [
+  ["Тунг-тунг-тунг сахур", "— так звучит подъём в 6:00, если очень хотеть спать", "italian brainrot"],
+  ["Я просто chill guy", "Руки в карманах. Наряд по кухне. Мне норм.", "chill guy"],
+  ["Аура −500", "Перепутал левую и правую на строевой при всём взводе", "аура-фарм"],
+  ["Аура +1000", "Подшил подворотничок с первого раза", "аура-фарм"],
+  ["Бомбардиро крокодило", "Позывной соседа по койке после того, как он съел мой сухпай", "italian brainrot"],
+  ["Это база", "Буквально. Я живу на базе.", "это база"],
+  ["Сигма не ждёт дембель", "Дембель ждёт сигму", "sigma grindset"],
+  ["Six seven", "Сколько раз за день старшина сказал «равняйсь». Примерно.", "67"],
+  ["Мьюинг на построении", "Челюсть ровно, взгляд вдаль, лицо — как на аватарке", "looksmaxxing"],
+  ["Я в своём познании настолько преисполнился", "Что знаю, сколько секунд до отбоя", "классика"],
+  ["Ждун", "Официальный тотем каждого, кто считает дни", "ждун"],
+  ["Лабубу в тумбочке", "Не по уставу, но аура требует", "labubu"],
+  ["Шлёпа одобряет", "Каша сегодня была с маслом", "шлёпа"],
+  ["Брр брр патапим", "Звук, с которым каптёрщик выдаёт тебе сапоги не твоего размера", "italian brainrot"],
+  ["NPC-день", "Подъём — зарядка — завтрак — построение — повтор. Квест не меняется.", "npc"],
+  ["Скуф-мод: OFF", "Режим, турник, отбой в 22:00 — дома будешь качком", "скуф"],
+  ["Вайб-чек пройден", "Сержант посмотрел и ничего не сказал", "вайб"],
+  ["Балерина капучина", "Как я хожу в тапках к умывальнику после отбоя", "italian brainrot"],
+  ["Не кринж, а устав", "Всё, что кажется странным, где-то записано пунктом", "кринж"],
+  ["Rizz 0, дисциплина 100", "Телефон выдали на час — написал маме, а не крашу. Прогресс.", "rizz"],
+  ["Мы не лагаем", "Это на плацу стоит такая тишина", "лаг"],
+  ["Ору с этого", "— мысленно. Вслух — «так точно».", "ору"],
+  ["Мама, я в TikTok-е?", "Нет, сынок, ты в наряде", "мамкин блогер"],
+  ["Кибер-дух", "Дома был 80-м уровнем в Доте, тут — нулевой в нарядах", "геймер"],
+  ["Тралалело тралала", "Когда до отбоя осталось 3 минуты, а ты уже в кровати", "italian brainrot"],
+  ["Пинг 999 мс", "Реакция на команду «Рота, подъём!» в понедельник", "геймер"],
+  ["Спидран по заправке койки", "Новый рекорд казармы — 14.2 секунды без потери кантика", "спидран"],
+  ["POV: ты дневальный", "Стоишь на тумбочке и философствуешь о смысле бытия", "pov"],
+  ["Патч-ноут утра", "Добавлена новая лужа на плацу. Фикс ожидается к лету.", "патч"],
+  ["Бюджетный косплей", "Надел бушлат — почувствовал себя персонажем из S.T.A.L.K.E.R.", "косплей"],
+  ["Энергосберегающий режим", "Работаю на 15% заряда до самого ужина", "батарейка"],
+  ["Лут из посылки", "Сгущёнка и печенье — легендарный дроп от родных", "лутбокс"],
+  ["Геймплей на 10/10", "Квест: найди свою кружку в столовой за 30 секунд", "квест"],
+  ["Секретная ачивка", "Уснул сидя на табуретке, не уронив голову", "ачивка"],
+  ["Фрилансер на минималках", "Удалённая работа — это когда убираешь снег подальше от штаба", "работа"],
+  ["Дебаггинг формы", "Ищешь нитку, которую не заметил вчера вечером", "код"],
+  ["Хайп-трейн отменяется", "Вместо увала — генеральная уборка", "вайб"],
+  ["Тайм-менеджмент", "Успеть побриться, попить чай и проверить ДМБ-таймер за 5 минут", "тайм"],
+  ["Скибиди-кантик", "Идеально ровный край подушки — залог спокойного дня", "скибиди"],
+  ["Финальный босс", "Неделя перед самым дембелем тянется как целый месяц", "финал"]
+];
+const QUOTES = [
+  "«Копать от забора до обеда» — первый в истории промпт без контекста",
+  "Дембельский альбом — это сторис, которые нельзя удалить",
+  "Сапоги не жмут. Они формируют сигма-походку",
+  "Тумбочка — мой единственный Pinterest",
+  "Каша не лагает, она просто прогружается",
+  "Дух — это не ранг, это вайб первых месяцев",
+  "Сухпай — офлайн-версия доставки",
+  "Кровать заправлена по уровню — это и есть армейский фэншуй",
+  "Наряд — это как бесконечный режим выживания, только с метлой",
+  "Устав — документация, которую никто не читал, но все обязаны соблюдать",
+  "Отбой — лучший саундтрек любых суток",
+  "Чем ближе приказ, тем медленнее тикают секунды",
+  "Настоящий мультитаскинг — чистить картошку и считать дни до дома",
+  "Берцы разносятся, а воспоминания останутся",
+  "Когда до ДМБ меньше сотни, даже туман кажется красивым"
+];
+const RANKS = [
+  {t:0,    name:"Запах",    sub:"NPC-режим активирован. Ещё не принял присягу."},
+  {t:.05,  name:"Дух",      sub:"Скибиди-новобранец. Аура копится по чуть-чуть."},
+  {t:.25,  name:"Слон",     sub:"Лаг-эра пройдена. Знаешь, где каптёрка."},
+  {t:.5,   name:"Черпак",   sub:"Экватор позади. Аура стабильно в плюсе."},
+  {t:.75,  name:"Дед",      sub:"Сигма-режим. Считаешь дни на пальцах одной руки (почти)."},
+  {t:1,    name:"Дембель",  sub:"Chill guy. Буквально. Иди домой."}
+];
+const BRAIN = ["Ждун-лайт","Скибиди-1","Тралалело","Тунг-тунг","Бомбардиро","Гигачад"];
+
+/* ---------- state & storage ---------- */
+function defaults(){ const d=new Date(); d.setMonth(d.getMonth()-1); d.setDate(15); return {d:iso(d), m:12, n:""}; }
+function iso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function todayKey(){ return iso(new Date()); }
+function load(){
+  const p=new URLSearchParams(location.hash.slice(1));
+  if(p.get("d")) return {d:p.get("d"), m:+p.get("m")||12, n:p.get("n")||""};
+  try{ const s=JSON.parse(localStorage.getItem("dmb")); if(s&&s.d) return s; }catch(e){}
+  return defaults();
+}
+let S = load();
+let theme = localStorage.getItem("dmb_theme") || "army";
+let bonusAura = +(localStorage.getItem("dmb_bonus_aura") || 0);
+let bestGame = +(localStorage.getItem("dmb_best_game") || 0);
+let customMs = [];
+try{ customMs = JSON.parse(localStorage.getItem("dmb_custom_ms") || "[]"); }catch(e){}
+let friends = [];
+try{ friends = JSON.parse(localStorage.getItem("dmb_friends") || "[]"); }catch(e){}
+
+function applyTheme(t, doSave){
+  theme = ["army","neon","light","tactical"].includes(t) ? t : "army";
+  document.documentElement.dataset.theme = theme;
+  document.querySelectorAll(".tpill").forEach(el=>el.classList.toggle("active", el.dataset.t===theme));
+  localStorage.setItem("dmb_theme", theme);
+  if(doSave) save();
+}
+document.querySelectorAll(".tpill").forEach(el=>el.onclick=()=>applyTheme(el.dataset.t, true));
+
+function save(){
+  try{ localStorage.setItem("dmb",JSON.stringify(S)); }catch(e){}
+  try{
+    if(window.Android){
+      if(window.Android.saveSettings.length>=4) window.Android.saveSettings(S.d, S.m, S.n||"", theme);
+      else window.Android.saveSettings(S.d, S.m, S.n||"");
+    }
+  }catch(e){}
+  if(window.Android) return;
+  const q=new URLSearchParams({d:S.d,m:S.m}); if(S.n) q.set("n",S.n);
+  try{ history.replaceState(null,"","#"+q.toString()); }catch(e){ try{location.hash=q.toString();}catch(_){} }
+}
+function range(obj=S){
+  const [y,mo,da]=obj.d.split("-").map(Number);
+  const start=new Date(y,mo-1,da,0,0,0);
+  const end=new Date(y,mo-1+(+obj.m||12),da,0,0,0);
+  return {start,end};
+}
+const fmt = d => d.toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
+const nf = n => Math.round(n).toLocaleString("ru-RU");
+function plural(n,a,b,c){n=Math.abs(n)%100;const n1=n%10;if(n>10&&n<20)return c;if(n1>1&&n1<5)return b;if(n1==1)return a;return c;}
+
+function chevSvg(i){
+  let paths="";
+  const count=Math.min(i,4);
+  for(let k=0;k<count;k++){ const y=46-k*10; paths+=`<path d="M12 ${y}l20-10 20 10" />`; }
+  if(i===0) paths=`<circle cx="32" cy="32" r="6"/>`;
+  if(i>=5) paths=`<path d="M32 12l5.5 11.5 12.5 1.8-9 8.8 2.1 12.4L32 40.6 20.9 46.5 23 34.1l-9-8.8 12.5-1.8z"/>`;
+  return `<svg width="48" height="48" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+}
+
+/* ---------- checkpoints ---------- */
+function renderCheckpoints(){
+  const {start,end}=range();
+  const total=end-start;
+  const baseMs=[
+    {t:"Присяга (примерно)", d:new Date(+start+30*DAY), custom:false},
+    {t:"Четверть: «Слон» разблокирован", d:new Date(+start+total*.25), custom:false},
+    {t:"Экватор — половина пути", d:new Date(+start+total*.5), custom:false},
+    {t:"«Дед» — сигма-режим", d:new Date(+start+total*.75), custom:false},
+    {t:"100 дней до ДМБ", d:new Date(+end-100*DAY), custom:false},
+    {t:"30 дней: начинай гладить парадку", d:new Date(+end-30*DAY), custom:false},
+    {t:"ДМБ. Chill guy edition", d:end, custom:false}
+  ].filter(x=>x.d>=start);
+
+  const userMs = customMs.map(x=>{
+    const [y,mo,da]=x.date.split("-").map(Number);
+    return {id:x.id, t:x.title, d:new Date(y,mo-1,da,0,0,0), custom:true};
+  });
+  const all = baseMs.concat(userMs).sort((a,b)=>a.d-b.d);
+  const now=Date.now();
+  $("ms").innerHTML=all.map(item=>{
+    const ok = item.d<=now;
+    const diffD = Math.ceil((item.d-now)/DAY);
+    const leftBadge = ok ? "✓ " : (diffD<=60 ? `через ${diffD}д · ` : "");
+    const dStr = item.d.toLocaleDateString("ru-RU",{day:"numeric",month:"short",year:"2-digit"});
+    const del = item.custom ? `<button class="del-x" data-delms="${item.id}" title="Удалить">×</button>` : "";
+    return `<li class="${ok?'ok':''}"><span>${esc(item.t)}</span><span style="display:flex;align-items:center;gap:6px"><span class="d">${leftBadge}${dStr}</span>${del}</span></li>`;
+  }).join("");
+  document.querySelectorAll("[data-delms]").forEach(b=>b.onclick=()=>{
+    customMs = customMs.filter(x=>String(x.id)!==b.dataset.delms);
+    localStorage.setItem("dmb_custom_ms", JSON.stringify(customMs));
+    renderCheckpoints();
+  });
+}
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+
+/* ---------- render static ---------- */
+let lastRank=-1, done=false;
+function renderStatic(){
+  const {start,end}=range();
+  $("startLbl").textContent=fmt(start);
+  $("endLbl").textContent=fmt(end)+" — ДМБ";
+  $("who").textContent=(S.n?S.n+" · ":"Боец · ")+"призыв "+fmt(start)+" · "+S.m+" мес.";
+  renderCheckpoints();
+  $("quotes").innerHTML=QUOTES.slice().sort(()=>Math.random()-.5).slice(0,5).map(q=>`<li><span>${q}</span></li>`).join("");
+  lastRank=-1; done=false;
+  renderFriends();
+}
+
+/* ---------- tick ---------- */
+function tick(){
+  const {start,end}=range();
+  const now=Date.now();
+  let left=Math.max(0,end-now);
+  const total=end-start;
+  const served=Math.max(0,Math.min(total,now-start));
+  const p=total>0?served/total:0;
+  const d=Math.floor(left/DAY), h=Math.floor(left%DAY/36e5), m=Math.floor(left%36e5/6e4), s=Math.floor(left%6e4/1e3);
+  $("dd").textContent=d; $("hh").textContent=String(h).padStart(2,"0");
+  $("mm").textContent=String(m).padStart(2,"0"); $("ss").textContent=String(s).padStart(2,"0");
+  $("pct").textContent=(p*100).toFixed(4)+"%";
+  $("fill").style.width=(p*100)+"%";
+  const notStarted=now<start;
+  $("loadTxt").textContent= notStarted?"Ожидание спавна…": p>=1?"Загрузка завершена":"Загрузка дембеля…";
+  const servedDays=Math.floor(served/DAY);
+  $("servedTag").textContent="отслужено "+servedDays+" "+plural(servedDays,"день","дня","дней");
+
+  let head;
+  if(notStarted){ const td=Math.ceil((start-now)/DAY); head=`До призыва ${td} ${plural(td,"день","дня","дней")}. <em>Последний шанс на шаурму.</em>`; }
+  else if(p>=1) head=`ДМБ! <em>Ты свободен, chill guy.</em>`;
+  else if(d<=100) head=`Меньше сотни. <em>Аура дембеля уже чувствуется.</em>`;
+  else if(p>=.5) head=`Экватор пройден. <em>Дальше — с горки.</em>`;
+  else head=`До дембеля осталось. <em>Держим ауру.</em>`;
+  if($("headline").innerHTML!==head) $("headline").innerHTML=head;
+
+  let ri=0; RANKS.forEach((r,i)=>{ if(p>=r.t) ri=i; });
+  if(notStarted) ri=0;
+  if(ri!==lastRank){
+    lastRank=ri;
+    $("rankName").textContent=RANKS[ri].name; $("rankSub").textContent=RANKS[ri].sub;
+    $("chev").innerHTML=chevSvg(ri);
+    $("ladder").innerHTML=RANKS.map((r,i)=>`<span class="${i<ri?'done':i===ri?'now':''}">${r.name}</span>`).join("");
+    $("brain").textContent=BRAIN[ri];
+  }
+  const baseAura = Math.round(served/1000*0.0116);
+  $("aura").textContent="+"+nf(baseAura + bonusAura);
+
+  const leftDays=left/DAY;
+  const stats=[
+    [nf(Math.floor(leftDays)), "подъёмов в 6:00 осталось"],
+    [nf(leftDays*3), "порций каши до свободы"],
+    [nf(leftDays*24*60/1.5), "рилсов можно было бы досмотреть"],
+    [nf(leftDays/7), plural(Math.round(leftDays/7),"неделя","недели","недель")+" — или столько же «пятница, ура» дома"]
+  ];
+  $("stats").innerHTML=stats.map(([v,k])=>`<div class="stat"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
+
+  if(p>=1 && !done){ done=true; confetti(); }
+}
+
+/* ---------- daily quests & mini-game ---------- */
+let daily = {date:todayKey(), login:false, meme:false, game:false};
+try{
+  const savedD = JSON.parse(localStorage.getItem("dmb_daily") || "null");
+  if(savedD && savedD.date===todayKey()) daily = savedD;
+}catch(e){}
+function saveDaily(){ localStorage.setItem("dmb_daily", JSON.stringify(daily)); }
+function addBonus(pts, msg){
+  bonusAura = Math.max(0, bonusAura + pts);
+  localStorage.setItem("dmb_bonus_aura", String(bonusAura));
+  tick();
+  if(msg) toast(msg);
+}
+function renderQuests(){
+  const list=[
+    {k:"login", title:"Отметиться в таймере сегодня", pts:50, ready:true},
+    {k:"meme", title:"Пролистать «Мем дня»", pts:30, ready:daily.memeReady||daily.meme},
+    {k:"game", title:"Сыграть раунд в мини-игру", pts:100, ready:daily.gameReady||daily.game}
+  ];
+  $("quests").innerHTML=list.map(q=>{
+    const claimed = !!daily[q.k];
+    const btn = claimed
+      ? `<button class="q-btn claimed" disabled>✓ +${q.pts}</button>`
+      : q.ready
+        ? `<button class="q-btn" data-claim="${q.k}" data-pts="${q.pts}">Забрать +${q.pts}</button>`
+        : `<span class="tag">в процессе</span>`;
+    return `<div class="q-item ${claimed?'done':''}"><span>${q.title}</span>${btn}</div>`;
+  }).join("");
+  document.querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.claim, pts=+b.dataset.pts;
+    if(daily[k]) return;
+    daily[k]=true; saveDaily(); renderQuests();
+    addBonus(pts, `+${pts} ауры получено!`);
+  });
+}
+
+$("bestScore").textContent="рекорд: "+bestGame;
+let gTimer=null, gSpawn=null, gActive=false, gPts=0, gLeft=15;
+function spawnTarget(){
+  if(!gActive) return;
+  const ar=$("arena");
+  const el=document.createElement("button");
+  const r=Math.random();
+  const isBad = r<0.22;
+  const isSuper = !isBad && r>0.85;
+  el.className="target"+(isBad?" bad":"");
+  el.textContent=isBad?"🧹":(isSuper?"⚡":"★");
+  const maxX=Math.max(20, ar.clientWidth-56), maxY=Math.max(20, ar.clientHeight-60);
+  const x=10+Math.random()*maxX, y=28+Math.random()*(maxY-20);
+  el.style.left=x+"px"; el.style.top=y+"px";
+  el.onclick=()=>{
+    if(!gActive) return;
+    const pts = isBad ? -40 : (isSuper ? 50 : 25);
+    gPts += pts;
+    $("gScore").textContent = gPts + " ауры";
+    const pop=document.createElement("div");
+    pop.className="pop-pts";
+    pop.style.left=(x+10)+"px"; pop.style.top=y+"px";
+    pop.style.color=isBad?"var(--warn)":"var(--acid)";
+    pop.textContent=(pts>0?"+":"")+pts;
+    ar.appendChild(pop);
+    setTimeout(()=>pop.remove(),650);
+    el.remove();
+  };
+  ar.appendChild(el);
+  setTimeout(()=>{ if(el.parentNode) el.remove(); }, 1100);
+}
+$("startGame").onclick=()=>{
+  if(gActive) return;
+  gActive=true; gPts=0; gLeft=15;
+  $("startGame").style.display="none";
+  $("gTime").textContent=gLeft+"с"; $("gScore").textContent="0 ауры";
+  gSpawn=setInterval(spawnTarget, 480);
+  spawnTarget();
+  gTimer=setInterval(()=>{
+    gLeft--;
+    $("gTime").textContent=gLeft+"с";
+    if(gLeft<=0){
+      clearInterval(gTimer); clearInterval(gSpawn);
+      gActive=false;
+      $("arena").querySelectorAll(".target").forEach(t=>t.remove());
+      $("startGame").style.display="inline-block";
+      $("startGame").textContent="Ещё раз (15с)";
+      if(gPts>bestGame){ bestGame=gPts; localStorage.setItem("dmb_best_game", String(bestGame)); $("bestScore").textContent="рекорд: "+bestGame; }
+      daily.gameReady=true; saveDaily(); renderQuests();
+      if(gPts>0) addBonus(gPts, `Раунд завершён: +${gPts} ауры!`);
+      else toast("Наряд поймал тебя! Попробуй ещё");
+    }
+  },1000);
+};
+
+/* ---------- friends comparison ---------- */
+function encodeMe(){
+  const payload = {n:S.n||"Боец", d:S.d, m:S.m};
+  const json = JSON.stringify(payload);
+  const b64 = btoa(unescape(encodeURIComponent(json)));
+  return "DMB1:"+b64;
+}
+function parseFriendInput(raw){
+  const s = raw.trim();
+  if(!s) return null;
+  if(s.startsWith("DMB1:")){
+    const obj = JSON.parse(decodeURIComponent(escape(atob(s.slice(5)))));
+    if(obj && obj.d) return {id:Date.now()+Math.random(), n:obj.n||"Сослуживец", d:obj.d, m:+obj.m||12};
+  }
+  const idx = s.indexOf("#");
+  const qs = idx>=0 ? s.slice(idx+1) : s;
+  const p = new URLSearchParams(qs);
+  if(p.get("d")) return {id:Date.now()+Math.random(), n:p.get("n")||"Сослуживец", d:p.get("d"), m:+p.get("m")||12};
+  return null;
+}
+function renderFriends(){
+  const now=Date.now();
+  const me = {id:"me", n:(S.n||"Я")+" (ты)", d:S.d, m:S.m, me:true};
+  const all = [me].concat(friends).map(f=>{
+    const {start,end}=range(f);
+    const total=end-start, left=Math.max(0,end-now), served=Math.max(0,Math.min(total,now-start));
+    const p=total>0?served/total:0;
+    const days=Math.floor(left/DAY);
+    let ri=0; RANKS.forEach((r,i)=>{ if(p>=r.t) ri=i; });
+    if(now<start) ri=0;
+    return {...f, p, days, rank:RANKS[ri].name};
+  }).sort((a,b)=>b.p-a.p);
+
+  $("cmpCount").textContent = friends.length + " доб.";
+  $("fList").innerHTML = all.map(f=>{
+    const del = f.me ? "" : `<button class="del-x" data-delf="${f.id}" title="Удалить">×</button>`;
+    return `<div class="f-row" style="${f.me?'border-color:var(--acid)':''}">
+      <div class="f-top"><b>${esc(f.n)}</b><span style="display:flex;align-items:center;gap:6px"><span class="tag">${f.rank} · ${f.days} дн. · ${(f.p*100).toFixed(1)}%</span>${del}</span></div>
+      <div class="f-bar"><div style="width:${(f.p*100).toFixed(2)}%"></div></div>
+    </div>`;
+  }).join("");
+  document.querySelectorAll("[data-delf]").forEach(b=>b.onclick=()=>{
+    friends = friends.filter(x=>String(x.id)!==b.dataset.delf);
+    localStorage.setItem("dmb_friends", JSON.stringify(friends));
+    renderFriends();
+  });
+}
+$("cmpAddBtn").onclick=()=>{
+  try{
+    const f = parseFriendInput($("cmpInput").value);
+    if(!f){ toast("Неверный код или ссылка"); return; }
+    friends.push(f);
+    localStorage.setItem("dmb_friends", JSON.stringify(friends));
+    $("cmpInput").value="";
+    renderFriends();
+    toast("Сослуживец добавлен!");
+  }catch(e){ toast("Не удалось прочитать код"); }
+};
+$("copyCodeBtn").onclick=()=>{
+  const code = encodeMe();
+  if(window.Android){ window.Android.share("Мой ДМБ-профиль: "+code); return; }
+  copy(code);
+};
+
+/* ---------- memes ---------- */
+let memeIdx=Math.floor(Date.now()/DAY)%MEMES.length;
+function showMeme(anim){
+  const [a,b,c]=MEMES[memeIdx];
+  $("memeTop").textContent=a; $("memeBot").textContent=b; $("memeSrc").textContent="#"+c;
+  $("memeNo").textContent="#"+(memeIdx+1)+" / "+MEMES.length;
+  if(anim){ const el=$("meme"); el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip"); }
+}
+$("nextMeme").onclick=()=>{
+  let n; do{n=Math.floor(Math.random()*MEMES.length)}while(n===memeIdx);
+  memeIdx=n; showMeme(true);
+  if(!daily.memeReady){ daily.memeReady=true; saveDaily(); renderQuests(); }
+};
+$("copyMeme").onclick=()=>{ const [a,b]=MEMES[memeIdx]; if(window.Android){ window.Android.share(a+" — "+b); return; } copy(a+" — "+b); };
+
+/* ticker */
+const tk=MEMES.slice(0,20).map(m=>m[0]).concat(["ДМБ неизбежен","Аура +1000","Так точно"]);
+$("ticker").innerHTML=[...tk,...tk].map(t=>`<span>★ ${t.toUpperCase()}</span>`).join("");
+
+/* ---------- copy / share ---------- */
+function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("show"),2000); }
+function copy(text){
+  const fallback=()=>{ const ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); let ok=false; try{ok=document.execCommand("copy")}catch(e){} ta.remove(); toast(ok?"Скопировано":"Не удалось скопировать"); };
+  if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(text).then(()=>toast("Скопировано"),fallback); } else fallback();
+}
+$("shareBtn").onclick=()=>{
+  const {end}=range(); const d=Math.max(0,Math.floor((end-Date.now())/DAY));
+  const base=`${S.n||"Мне"}: до ДМБ ${d} ${plural(d,"день","дня","дней")}. Статус — ${$("rankName").textContent}, аура ${$("aura").textContent}.`;
+  if(window.Android){ window.Android.share(base); return; }
+  copy(base+" "+location.href);
+};
+
+/* ---------- dialogs ---------- */
+const dlg=$("dlg");
+$("setBtn").onclick=()=>{ $("fName").value=S.n; $("fDate").value=S.d; $("fLen").value=String(S.m); $("fTheme").value=theme; dlg.showModal?dlg.showModal():dlg.setAttribute("open",""); };
+$("form").addEventListener("submit",e=>{
+  if(e.submitter&&e.submitter.value==="cancel") return;
+  const d=$("fDate").value; if(!d) return;
+  S={d, m:+$("fLen").value, n:$("fName").value.trim()};
+  applyTheme($("fTheme").value, false);
+  save(); renderStatic(); tick(); toast("Сохранено. Аура обновлена");
+});
+
+const msDlg=$("msDlg");
+$("addMsBtn").onclick=()=>{ $("msTitle").value=""; $("msDate").value=iso(new Date()); msDlg.showModal?msDlg.showModal():msDlg.setAttribute("open",""); };
+$("msForm").addEventListener("submit",e=>{
+  if(e.submitter&&e.submitter.value==="cancel") return;
+  const title=$("msTitle").value.trim(), date=$("msDate").value;
+  if(!title||!date) return;
+  customMs.push({id:Date.now(), title, date});
+  localStorage.setItem("dmb_custom_ms", JSON.stringify(customMs));
+  renderCheckpoints();
+  toast("Чекпоинт добавлен");
+});
+
+/* ---------- confetti ---------- */
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c=$("fx"), x=c.getContext("2d"); c.width=innerWidth; c.height=innerHeight;
+  const cols=["#c8ff3e","#00f5d4","#ece7d2","#ff6b3d","#e0b05c"];
+  const ps=Array.from({length:200},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:(Math.random()-.5)*3.4,vy:2+Math.random()*4.2,r:Math.random()*6,c:cols[Math.random()*5|0],w:4+Math.random()*6}));
+  let f=0; (function loop(){ x.clearRect(0,0,c.width,c.height); ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-3,p.w,6);x.restore();}); if(++f<280) requestAnimationFrame(loop); else x.clearRect(0,0,c.width,c.height); })();
+}
+
+applyTheme(theme, false);
+renderStatic(); renderQuests(); showMeme(false); tick(); setInterval(tick,1000);
+try{
+  if(window.Android){
+    if(window.Android.saveSettings.length>=4) window.Android.saveSettings(S.d, S.m, S.n||"", theme);
+    else window.Android.saveSettings(S.d, S.m, S.n||"");
+  }
+}catch(e){}
+if(window.Android && window.Android.checkUpdates){
+  $("updRow").style.display="block";
+  try{ $("ver").textContent="Версия "+window.Android.version(); }catch(e){}
+  $("updBtn").onclick=()=>window.Android.checkUpdates();
+}
+</script>
+</body>
+</html>

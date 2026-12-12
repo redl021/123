@@ -1,0 +1,4 @@
+<resources>
+  <!-- Репозиторий GitHub в формате owner/repo, где лежат релизы с APK -->
+  <string name="update_repo" translatable="false">redl021/123</string>
+</resources>

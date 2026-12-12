@@ -1,0 +1,13 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center" android:padding="12dp" android:background="@drawable/widget_bg">
+  <TextView android:id="@+id/days" android:layout_width="wrap_content" android:layout_height="wrap_content"
+      android:text="—" android:textColor="#C8FF3E" android:textSize="34sp" android:textStyle="bold" android:fontFamily="monospace"/>
+  <TextView android:id="@+id/label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+      android:text="дней до ДМБ" android:textColor="#ECE7D2" android:textSize="13sp"/>
+  <ProgressBar android:id="@+id/progress" style="@android:style/Widget.Material.ProgressBar.Horizontal"
+      android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="8dp"
+      android:max="1000" android:progress="0" android:progressTint="#C8FF3E" android:progressBackgroundTint="#3A4231"/>
+  <TextView android:id="@+id/rank" android:layout_width="wrap_content" android:layout_height="wrap_content"
+      android:layout_marginTop="6dp" android:text="" android:textColor="#A3A58F" android:textSize="12sp" android:fontFamily="monospace"/>
+</LinearLayout>

@@ -1,0 +1,5 @@
+<resources>
+  <string name="app_name">ДМБ-таймер</string>
+  <string name="widget_name">До дембеля (компактный)</string>
+  <string name="widget_wide_name">До дембеля (широкий 4×1)</string>
+</resources>
